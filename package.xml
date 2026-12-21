@@ -3,7 +3,7 @@
 <package format="3">
   <name>tier4_localization_launch</name>
   <version>0.48.0</version>
-  <description>The tier4_localization_launch package</description>
+  <description>AutoSDV overlay of tier4_localization_launch with pluggable pose source support</description>
   <maintainer email="yamato.ando@tier4.jp">Yamato Ando</maintainer>
   <maintainer email="anh.nguyen.2@tier4.jp">NGUYEN Viet Anh</maintainer>
   <maintainer email="taiki.yamada@tier4.jp">Taiki Yamada</maintainer>
