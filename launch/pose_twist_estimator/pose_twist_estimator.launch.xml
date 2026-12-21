@@ -8,6 +8,10 @@
   <!-- When gnss_enabled is false, automatic_pose_initializer will not run, only manual initial position estimation is available. -->
   <arg name="gnss_enabled" default="true" description="gnss availability for initial position estimation"/>
 
+  <!-- Pluggable pose source: when set, replaces the built-in NDT pose estimator node -->
+  <arg name="pose_source_package" default="" description="External package providing launch/pose_estimator.launch.xml. When set, replaces the built-in pose estimator node."/>
+  <let name="is_external_plugin" value="$(eval &quot;'$(var pose_source_package)' != ''&quot;)"/>
+
   <!-- split string with underscores -->
   <let name="available_args" value="[\'ndt\',\'yabloc\',\'eagleye\',\'artag\',\'lidar-marker\']"/>
   <let name="split_function" value="list(set('$(var pose_source)'.split('_')).intersection($(var available_args)))"/>
@@ -28,8 +32,8 @@
   <let name="user_defined_initial_pose/pose" value="$(var initial_pose)" if="$(var user_defined_initial_pose/enable)"/>
   <let name="user_defined_initial_pose/pose" value="[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]" unless="$(var user_defined_initial_pose/enable)"/>
 
-  <!-- NDT Scan Matcher Launch (as pose estimator) -->
-  <group if="$(var use_ndt_pose)">
+  <!-- Built-in NDT Scan Matcher Launch (as pose estimator): only when no external plugin -->
+  <group if="$(eval &quot;$(var use_ndt_pose) and not $(var is_external_plugin)&quot;)">
     <push-ros-namespace namespace="pose_estimator"/>
     <let
       name="ndt_output_pose_with_cov_topic_name"
@@ -45,6 +49,20 @@
     <group if="$(var use_autoware_pose_covariance_modifier)">
       <include file="$(find-pkg-share autoware_pose_covariance_modifier)/launch/pose_covariance_modifier.launch.xml"/>
     </group>
+  </group>
+
+  <!-- External plugin replacing built-in NDT pose estimator -->
+  <group if="$(eval &quot;$(var use_ndt_pose) and $(var is_external_plugin)&quot;)">
+    <push-ros-namespace namespace="pose_estimator"/>
+    <include file="$(find-pkg-share $(var pose_source_package))/launch/pose_estimator.launch.xml">
+      <arg name="input_pointcloud" value="/localization/util/downsample/pointcloud"/>
+      <arg name="input_initial_pose_topic" value="/localization/pose_twist_fusion_filter/biased_pose_with_covariance"/>
+      <arg name="input_regularization_pose_topic" value="/sensing/gnss/pose_with_covariance"/>
+      <arg name="input_service_trigger_node" value="/localization/pose_estimator/trigger_node"/>
+      <arg name="output_pose_topic" value="/localization/pose_estimator/pose"/>
+      <arg name="output_pose_with_covariance_topic" value="/localization/pose_estimator/pose_with_covariance"/>
+      <arg name="client_map_loader" value="/map/get_differential_pointcloud_map"/>
+    </include>
   </group>
 
   <!-- YabLoc Launch (as pose estimator) -->
