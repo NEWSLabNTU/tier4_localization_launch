@@ -1,0 +1,5 @@
+<launch>
+  <!-- Autoware 2.1.0 renamed autoware_automatic_pose_initializer to
+       autoware_pose_initialization_requester; installed over launch/'s copy by a 2.1.0 build. -->
+  <include file="$(find-pkg-share autoware_pose_initialization_requester)/launch/pose_initialization_requester.launch.xml"/>
+</launch>

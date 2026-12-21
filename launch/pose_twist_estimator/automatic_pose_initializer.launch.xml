@@ -1,0 +1,5 @@
+<launch>
+  <!-- Autoware 1.5.0's automatic pose initializer, included by pose_twist_estimator.launch.xml.
+       A 2.1.0 build installs autoware/2.1.0/launch/'s copy over this one. -->
+  <include file="$(find-pkg-share autoware_automatic_pose_initializer)/launch/automatic_pose_initializer.launch.xml"/>
+</launch>
